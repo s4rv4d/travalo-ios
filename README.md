@@ -1,3 +1,5 @@
+<img src="docs/screenshots/banner.png" alt="Travalo. Your trip to Japan, one step at a time.">
+
 # Travalo
 
 An iPhone trip companion I built for my trip to Japan. Drop in your booking PDFs and it builds the days, then tells you what is next, when to leave and which train to take. It works offline.
