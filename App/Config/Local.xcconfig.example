@@ -1,0 +1,18 @@
+// Copy to Local.xcconfig and set your Apple Developer team id.
+DEVELOPMENT_TEAM = XXXXXXXXXX
+
+// Optional backend (the app works without it: manual entry and the demo trip).
+// Leave both empty to start with no server; either can also be set later in Settings > Server.
+// A `//` starts a comment in an xcconfig, so write the URL's slashes as `/$()/`:
+// TRAVALO_SERVER_URL = https:/$()/your-service.up.railway.app
+// TRAVALO_API_TOKEN = <the shared bearer token. Keep this file out of git>
+
+// Contact sent to the Transitous journey planner in the User-Agent (its usage policy asks for an
+// email address or a website). Without it the app never calls Transitous and plans with Apple Maps.
+// TRAVALO_TRANSITOUS_CONTACT = <your contact: an email address or a website. Keep this file out of git>
+
+// Optional prefill for Settings > Test AR walk (search texts for the From and To fields, searched
+// with Apple Maps near the phone). Leave them out to start with empty fields. The values must not
+// contain `//` (it starts a comment in an xcconfig); a street address with commas is fine.
+// TRAVALO_AR_TEST_FROM = <a place name or address to start the test walk from>
+// TRAVALO_AR_TEST_TO = <a place name or address to walk to>

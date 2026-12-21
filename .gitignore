@@ -1,0 +1,16 @@
+private/
+.DS_Store
+*.xcuserstate
+xcuserdata/
+DerivedData/
+.build/
+node_modules/
+.env
+.env.*
+*.p12
+*.pem
+*.p8
+App/Config/Local.xcconfig
+!.env.example
+build/
+.claude/worktrees/

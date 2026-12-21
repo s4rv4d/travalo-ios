@@ -1,0 +1,20 @@
+// Build settings for the TravaloWidgets extension (home screen widgets and the Live Activity).
+// It starts from Base.xcconfig, so the team (from Local.xcconfig, which Base includes), the
+// deployment target, the Swift version and above all MARKETING_VERSION and CURRENT_PROJECT_VERSION
+// are the app's own: tools/bump-build.sh rewrites Base.xcconfig only, and App Store Connect rejects
+// an extension whose versions differ from the app's. Below, the app-only settings are replaced.
+#include "Base.xcconfig"
+
+PRODUCT_NAME = TravaloWidgets
+PRODUCT_BUNDLE_IDENTIFIER = com.sarvad.travalo.widgets
+// A complete Info.plist of its own (CFBundleVersion and CFBundleShortVersionString read the
+// version settings above), so none of the app's INFOPLIST_KEY_* values reach the extension.
+GENERATE_INFOPLIST_FILE = NO
+INFOPLIST_FILE = Config/TravaloWidgets-Info.plist
+// App Group group.com.sarvad.travalo: the widgets read the app's snapshot from it.
+CODE_SIGN_ENTITLEMENTS = Config/TravaloWidgets.entitlements
+ASSETCATALOG_COMPILER_APPICON_NAME =
+
+SKIP_INSTALL = YES
+APPLICATION_EXTENSION_API_ONLY = YES
+LD_RUNPATH_SEARCH_PATHS = $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks

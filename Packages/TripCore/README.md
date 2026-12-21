@@ -1,0 +1,101 @@
+# TripCore
+
+Models, pack decoding, overlay merge, day scheduler and now engine for Travalo. Foundation only, no UI, no dependencies. Builds for iOS 26 and macOS 14; tested with `swift test` from this folder.
+
+Everything is a value type (`Codable`, `Sendable`, `Hashable`) with a public initialiser. All logic is pure functions; nothing reads the clock or the device time zone.
+
+## What to call
+
+```swift
+// 1. Load a pack. Throws only when there is no pack at all (bad JSON, wrong schema, missing top-level field).
+let decoded = try decodePack(from: data)            // DecodedPack { pack, issues }
+let issues = decoded.issues + validate(decoded.pack) // [PackIssue]
+if issues.containsErrors { /* refuse it, keep the previous pack */ }
+
+// 2. Merge with the owner's overlay. Recompute whenever either changes.
+let trip = apply(edits, to: pack)                   // EffectiveTrip
+
+// 3. Lay out a day.
+let day = schedule(trip.days[0], in: trip)          // DaySchedule { entries, freeBlocks, originPlaceId }
+
+// 4. Now card and reminders.
+let states = timeline(trip: trip, now: Date())      // [NowState], first one starts at `now`
+let current = states.state(at: Date())
+let reminders = notifications(for: trip, now: Date()) // [PlannedNotification], next 40
+```
+
+| Area | Public entry points |
+|---|---|
+| Time | `LocalTime` (`instant`, `timeText`, `dateText`, `zoneLabel`, `zoneName`, `friendlyZoneName(_:at:)`, `displayTime(deviceZone:)`, `adding(minutes:)`, `converted(to:)`), `CalendarDate` |
+| Models | `Pack`, `Trip`, `Day`, `PlanItem`, `Timing`, `Booking`, `BookingDetails` (`FlightDetails`, `StayDetails`, `ActivityDetails`, `TransportDetails`), `Place`, `TransitLeg`, `TransitStep`, `Document`, and the enums `ItemKind`, `BookingType`, `BookingStatus`, `TransitMode`, `LegSource`, `StepKind`, `DocumentKind` |
+| Decoding | `decodePack(from:)`, `validate(_:)`, `PackIssue` (`severity`, `code`, `path`, `entityId`, `message`), `PackDecodingError` |
+| Overlay | `Edits`, `apply(_:to:)`, `EffectiveTrip` (`items(on:)`, `unplacedItems`, `booking(for:)`, `place(for:)`, `isBookingFixed(_:)`, `anchor(of:)`, `leg(from:to:)`) |
+| Edits | On `Edits`, all `mutating` and taking `base: Pack`: `reorderItem(_:toIndex:)`, `setOrder(_:forDay:)`, `moveItem(_:toDay:at:)`, `setTitle`, `setNotes`, `setTiming`, `addItem(_:toDay:at:)`, `addBooking`, `deleteItem`, `restoreItem`, `setBookingStatus`, `setBookingTime(_:for:ofBooking:)`, `refreshSnapshots(from:)` |
+| Scheduler | `schedule(_:in:options:)`, `DaySchedule`, `ScheduledItem`, `ScheduleConflict` (`tight` / `overlap`), `FreeBlock`, `ScheduleOptions`, `StepOrigin` |
+| Now | `timeline(trip:now:options:)`, `NowState`, `NowStep`, `NowPhase`, `notifications(for:now:options:)`, `PlannedNotification`, `NowOptions` |
+| Journeys | `Journey`, `JourneyLeg` (`JourneyLegKind` walk / ride / other, `JourneyLegStatus`, `JourneyLegSource` router / mapkit / owner), `JourneyStop`, `JourneyLegDetails`, `ActiveJourneyLeg`, `JourneyRules` (`defaultJourney`, `rankStations`, `airportNameParts`, `needsJourney`; arrive-by timing `planTime` (`JourneyPlanTime`), `hasFixedTime`, `arrivalBufferMinutes`, `earliestDeparture`, `lateness` (`JourneyLateness`), `needsArriveByReplan`, `planVersion`), `EffectiveTrip.journeys` / `activeLeg` / `destinationPlace(of:)`, `decodePolyline(_:precision:)`, `WalkGuidance` (`progress`, `bannerText`, `shouldRecalculate`), `WalkStep`, `WalkProgress`. Edits: `setJourney`, `applyPlan`, `removeJourney`, `activateLeg`, `deactivateLeg`, `markLegDone(_:ofItem:activateNext:)`, `reopenLeg`, `resetJourney`, `setLegStop`, `addLeg`, `deleteLeg`, `moveLeg`, `setLegOrder`, `setLegDetails` |
+| Day steps | `DaySteps.steps(for:in:)` (`DayStep`: landing, item, leg, transfer, arrival, free), `DaySteps.groups` (`DayStepGroup`: a journey's legs under its arrival), `DaySteps.nextStartable`, `DaySteps.upNext(in:trip:anchorId:)` (the small sheet's steps, from the active or last-active step), `EffectiveTrip.stepStatuses` / `activeStepId`; edits `activateStep`, `deactivateStep`, `markStepDone`, `resetStep`; `JourneyRules.timing(of:now:arriveBy:minutes:)` and `timing(of:for:in:now:minutes:)` (`JourneyTiming`), `DaySteps.freeBlock` (a free block cut at the next journey's departure), `JourneyRules.minutes(of:fallback:)`, `JourneyLeg.intermediateStops` / `stopsBeforeYours(at:)` |
+| Following a step | `RideTracking.progress(of:fix:now:)` (`RideProgress`, live or timetable), `RideTracking.hasArrived(at:fix:)`, `wantsBestAccuracy`, `LocationFix` |
+| Stays | `StayRole`, `StaySteps` (titles, `items(for:stay:placeId:goToId:leaveId:)`, `index(for:in:trip:)`, `placeId(forBooking:)`), `EffectiveTrip.stayRole(of:)`, `stayPlace(forBooking:)`, `staySteps(forBooking:)`, `Edits.placeStayStep(_:base:)`, `migrateStaySteps(base:edits:)` |
+
+A refused edit throws an `EditError` value (typed throws, `throws(EditError)`) and leaves the overlay untouched, for example `.bookingFixed(itemId:)` when a booking-fixed item is dragged to another day. The caller supplies ids for added items and bookings.
+
+**Day steps.** The map home lists a day as steps on one line: the landing row, each item, and for an item with a journey its legs (a transfer step between two rides with no walk between them) followed by an arrival step; free blocks after an item follow it. `DaySteps.groups` nests a journey's legs and transfers under its arrival step (two levels). Landing rows and items can be started, stopped and finished like legs: their statuses live in `Edits.stepStatuses` (JSON `stepStatuses`, written only when there are some; unknown values are dropped), and they share the single-active rule with legs, so starting any step stops every other. `JourneyRules.timing` gives the time left and the arrival for the legs not done: a timed ride anchors the plan, the walks before it count back from its departure, a departure already gone costs the ride's length from now, and an active ride ends at its arrival.
+
+**Following a step by location.** A ride from a router keeps its intermediate stops with coordinates and scheduled arrival times (`JourneyLeg.intermediateStops`, JSON `intermediateStops`, written only when there are some; `JourneyStop.arrives`). `RideTracking.progress` snaps a usable fix (no older than 2 minutes, accuracy 300 m or better, within 1 km of the line) to the ride's geometry (else the stations joined up) and counts the stations still to reach; otherwise, as underground, it estimates from the timetable and says so (`source == .timetable`). A stored ride without stop coordinates uses the timetable. A step's end counts as reached with a usable fix within 80 m (`hasArrived`).
+
+## JSON encoding (pack v1)
+
+The schema is `packs/schema/trip-pack.v1.schema.json`; `packs/fixtures/demo-pack.v1.json` is a full example.
+
+- Top level: `schema` (1), `name`, `version`, `builtAt`, `trip`, then the collections `items`, `bookings`, `places`, `legs`, `documents`. `trip` is `{title, days}`.
+- `builtAt` is an ISO 8601 instant: `"2027-02-20T09:00:00Z"`.
+- A time is `{"local": "2026-11-21T11:55", "zone": "Asia/Tokyo"}`. Seconds are accepted (`T11:55:30`) and written only when non-zero. An unknown zone fails that element.
+- Dates (`Day.date`, `TransitLeg.verifiedOn`) are `"YYYY-MM-DD"` strings.
+- `PlanItem.timing` has one key naming the case: `{"fixed": {"start": T, "end": T?}}` or `{"flexible": {"minutes": n, "preferredStart": T?}}`.
+- A booking carries its common fields, a `type` string, and its payload under the key with the same name as the type: `{"id", "type": "flight", "provider", "status", "reference"?, "documentIds", "flight": {...}}`. Payload keys:
+  - `flight`: `number`, `from` and `to` as `{iata, city, terminal?}`, `scheduledDepart`, `scheduledArrive`, `estimatedDepart?`, `estimatedArrive?`, `seat?`, `cabin?`, `baggage?`
+  - `stay`: `name`, `address`, `addressJapanese?`, `checkIn`, `checkOut`, `host?`, `guests?` (integer), `unlockAt?`
+  - `activity`: `meetAt`, `meetingPlaceId?`, `endsAt?`, `redemption?`, `participants?` (integer)
+  - `transport`: `mode` (same values as a leg's mode), `fromPlaceId?`, `toPlaceId?`, `depart?`, `arrive?`, `seat?`
+- `kind`, `type`, `mode`, `source` and step `kind` are plain strings. A value this build does not know becomes `.unknown("the string")` and is written back unchanged. An unknown booking `type` keeps its common fields; its payload is not kept. An unknown `status` string becomes `unknown`.
+- Optional fields may be absent or `null`; nil is written as absent. Every collection may be absent and then reads as empty; arrays are always written, even when empty.
+- Unknown fields are ignored everywhere.
+
+Tolerance: every array (including `itemIds`, `steps`, `tips`) is decoded element by element. A bad element is skipped and reported as a `PackIssue` with code `malformedElement` and a path such as `items[3]` or `legs[0].steps[1]`. The schema is stricter than the decoder: it lists the known enum values, so a pack built for schema 1 is checked for typos even though the app would show an unknown kind as a generic card.
+
+A plan item may carry `stayRole` (`"goTo"` or `"leave"`, see Stays below); a place may carry `"approximate": true` when its coordinates are only roughly right. Both are absent otherwise.
+
+`edits.json` is the `Edits` type: `schema`, `items` (overrides keyed by item id: `title?`, `notes?`, `timing?`, `dayId?`, `snapshot?`), `bookings` (keyed by booking id: `status?`, `times`, each `{value, base}`), `addedItems` (`[{item, dayId}]`), `addedBookings`, `deletedItemIds`, `dayOrder` (day id to item ids), `journeys` (item id to `{origin, destination, legs}`, written only when there is one). Every key is optional when reading. A leg is `{id, kind, status, source, from?, to?, line?, lineColor?, direction?, stops?, intermediateStops?, minutes?, departs?, arrives?, polyline?, polylinePrecision?, notes?, text?}`; a stop is `{name, nameJapanese?, lat?, lon?, placeId?, station?, arrives?}`. `stepStatuses` maps item and landing row ids to `active` or `done`. A journey or leg that cannot be read is dropped on its own; a field of the wrong type reads as absent; an unknown status reads as upcoming.
+
+## Behaviour worth knowing
+
+**Booking-fixed.** An item is fixed by a booking when its timing is `fixed` and its `bookingId` resolves. It cannot change day or time, and a pack item of that kind cannot be deleted; change the booking with `setBookingStatus` / `setBookingTime`.
+
+**Which moment of a booking an item stands for** (`BookingAnchor`: departure, arrival, check-in, check-out, meeting, ...) is not stored. It is inferred: the item's fixed start equals one of the booking's times, compared as instants. So a pack must give a booking-linked fixed item exactly the booking's time; `validate` warns (`bookingTimeMismatch`) when it does not. One booking can have several items (a flight item on the departure day and an "arrive" item on the next).
+
+**Merge rule.** The owner wins on order, day, title, notes, timing of items not fixed by a booking, additions and deletions. The pack wins on booking facts: a booking override is stored with the pack value it replaced and applies only while the pack still holds that value; once a new pack changes the fact, the pack's value shows. Items standing on an overridden booking time follow it. A new pack item lands in an owner-ordered day right after its nearest pack predecessor. An edit whose pack item vanished is rebuilt from the snapshot saved with the edit and appears in `EffectiveTrip.unplacedItems` (or in the day the owner moved it to, if that still exists); `moveItem` places it again. Call `edits.refreshSnapshots(from: newPack)` on import to keep snapshots current.
+
+**Stays are places, not appointments.** A stay's check-in and check-out times stay on the booking as information and drive nothing: no countdown, no leave-by, no reminder, no `tight` or `overlap`. On the timeline a stay is two untimed steps at the stay's place: "Go to <stay>" (`stayRole: .goTo`) right after the last timed item of the arrival day (and after any "Leave" step that day), and "Leave <stay>" (`.leave`) first on the departure day; `StaySteps.index(for:in:trip:)` gives the position and `Edits.placeStayStep` applies it. Their timing is `flexible(minutes: 0)`, so the owner can still reorder, retitle or delete them. A pack item fixed at a stay's check-in or check-out time (the demo pack's "Check in" items) is read the same way through `EffectiveTrip.stayRole(of:)`. `migrateStaySteps(base:edits:)` converts trips imported before this change: each owner stay gets a place (id `pl-stay-<bookingId>`, named after the stay, with its address, no coordinates yet), its check-in item becomes the "Go to" step and its check-out item the "Leave" step (ids kept), placed as above. It returns false and changes nothing when run again.
+
+**Scheduler.** The cursor starts at 09:00 in the day's zone, at the place of the stay whose check-in to check-out span covers 04:00 that day, so the first item gets a leg and a leave-by. An item listed on an earlier day that is still under way at the day's start and ends before midnight (an overnight flight) holds the day until it lands: the cursor starts at its end, at its arrival place or airport, and a conflict with it is reported. A stay step takes no time: it comes up at the cursor (`isUntimed`, `start == end`), has no leave-by, buffer or conflict and never causes one; "Go to" moves the traveller to the stay and moves the cursor on by the travel time when a leg is known. Every entry carries `origin`: the place the item before left the traveller at, or `.airport(...)` after a flight. Flexible items start at cursor plus travel, or at `preferredStart` if later. Fixed items never move; `tight` means the gap is shorter than the travel time, `overlap` means it starts before the previous item ends. After a flight or transport item the current place is the booking's destination, or unknown, so no walking leg is guessed across a journey. Items whose booking is cancelled are listed with `isCancelled` and take no time. An item at the place you are already at (checking out of the stay you slept in, a second item at the same place) has `isAlreadyThere`, no leg, no buffer and no leave-by. Free blocks of 60 minutes or more are reported (`ScheduleOptions.minimumFreeMinutes`; shorter gaps are slack, not free time), including day start to first item and last item to 22:00; a block ends at the next item's leave-by.
+
+**Legs.** `leg(from:to:)` returns a stored leg for the exact pair (owner before pack); else the reverse stored leg's minutes marked `estimate`; else a walking estimate from great-circle distance at 80 m per minute, minimum 3 minutes, marked `estimate`; else nil. An estimated leg never puts a leave-by more than 2 hours before the start (`ScheduleOptions.maxEstimatedLeadMinutes`): its travel is cut so travel plus buffer fits, or, for the airport's longer buffer, it adds at most 2 hours on top. Such entries carry `travelIsEstimate`.
+
+**Now engine.** `leave-by = start - leg minutes - buffer`, with buffer 180 for a flight departure, 10 for an activity meeting point, 5 otherwise, and no leave-by for arrivals or when already there (the countdown then runs to the start). `timeline` returns one state per change (a leave-by passes, an item starts or ends); each has `from`, `until`, `phase`, `current`, `next`, `leaveBy`, `countdownTarget` with its meaning, and `nextConfirmed` (nil when the next item has no booking) and `travelIsEstimate`. When `countdown == .leaveBy`, `countdownTarget == leaveBy == next.leaveBy`. An item with no length is never `current`. A "Go to" step is `next` from the end of the item before it (so after landing, and already during the flight in) until the next item that takes time is due (its leave-by, else its start), at the latest 04:00 the next morning (`NowStep.pendingUntil`); while it is next there is no leave-by and no countdown (`countdown == nil`). "Leave" steps are left out of the now engine.
+
+**Notifications.** Ids are `<itemId>.getReady` and `<itemId>.leaveNow`; `fireAt` is an absolute instant. Fixed items get "get ready" 15 minutes before leave-by and "leave now" at leave-by; an item where you already are uses its start minus 5 minutes and is worded "Coming up". Stays get none (`checkInOpens` is no longer produced; the case is kept so stored values decode). A waitlisted or standby flight gets hedged wording and `isSoftened == true`. Titles and bodies are English; `kind`, `itemId` and `bookingId` are there if the app wants its own wording.
+
+**Journeys.** A "go somewhere" step (a "Go to" stay step, or any item whose place differs from the place before it, `JourneyRules.needsJourney`) can own a `Journey`, stored in the overlay so it survives pack updates. Leg statuses (`upcoming`, `active`, `done`) are set by the person only, never by the clock, and at most one leg in the whole trip is active: activating a leg sets any other active leg back to upcoming, `setJourney` and `addLeg` keep the rule too. `markLegDone` returns the next leg that is not done (and activates it when asked). The default journey (`JourneyRules.defaultJourney`) is one walk when the ends are within 1.5 km or no stations are given, else walk to the departure station, ride to the arrival station, walk to the destination; leg ids `<itemId>#1..3`, source `mapkit`. `rankStations` prefers names matching an airport's name and terminal, then real stations over unnamed points, then bus stops, taxi ranks and hire points last, then the shorter walk. Every edit marks the legs it touches `owner`; `applyPlan` (a re-plan, for example by a transit router) replaces a journey only when it has no owner legs. A ride may carry router fields (line colour, headsign, stops, departure and arrival times, an encoded polyline) that are all optional.
+
+**Walk guidance.** `WalkGuidance.progress` projects the live position onto a walking route: metres along, metres off the route, the next instruction ahead (step positions are the steps' distances scaled to the drawn route). The banner reads "In 120 m, turn right onto …"; "You have arrived" only within 25 m of the end and on the route. More than 60 m off the route (but within 1 km) asks for a new route; beyond 1 km the person is not on this walk yet and gets no guidance.
+
+## Where this differs from the contract
+
+1. **`Place.lat` and `Place.lon` are optional.** The contract lists them as required, but some stays come with no exact address. A place without coordinates simply never gets an estimated leg.
+2. **Walking estimates stop at 5 km** (`ScheduleOptions.maxWalkEstimateMeters`, set it to nil for the contract's literal rule). Without a cap, two places in different cities with no stored leg produce a walk of many hours, which would flag false conflicts and fire "leave now" most of a day early. Beyond the cap the leg is nil (unknown).
+3. **Owner edits to booking status and times** are allowed, as the task asks, even though the contract says the pack wins on booking facts. The two are reconciled by the `base` rule above.
+4. **No item-level field says which booking moment an item is.** It is inferred from time equality (see above). If the pipeline would rather state it, an optional field could be added later without breaking packs.
+5. **Additions beyond the contract's wording:** the day starts from the overnight stay's place; a reverse stored leg is reused as an estimate; free blocks include the start and end of the day; reminders are only for fixed items; an unknown booking type loses its payload when re-encoded.
+6. **Check-in and check-out are not fixed moments.** The contract lists them among the things fixed by a booking. At the owner's request a stay is a place, not an appointment: its times are information only and the timeline shows untimed "Go to" / "Leave" steps instead (see Stays above). `isBookingFixed` is unchanged for a pack item standing on a check-in time, so the overlay rules are the same; only the scheduler, now engine and reminders read it as untimed.
+7. **Directions in the app.** The contract says the Directions action opens Apple Maps. At the owner's request journeys and in-app directions are the main way; the Apple Maps hand-off stays as a secondary action.

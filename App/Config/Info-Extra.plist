@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>TravaloServerURL</key>
+	<string>$(TRAVALO_SERVER_URL)</string>
+	<key>TravaloAPIToken</key>
+	<string>$(TRAVALO_API_TOKEN)</string>
+	<key>TravaloTransitousContact</key>
+	<string>$(TRAVALO_TRANSITOUS_CONTACT)</string>
+	<key>TravaloARTestFrom</key>
+	<string>$(TRAVALO_AR_TEST_FROM)</string>
+	<key>TravaloARTestTo</key>
+	<string>$(TRAVALO_AR_TEST_TO)</string>
+	<key>NSLocationTemporaryUsageDescriptionDictionary</key>
+	<dict>
+		<key>ARWalk</key>
+		<string>AR guidance places its arrows from your exact position. With approximate location they would be hundreds of metres off.</string>
+	</dict>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.sarvad.travalo</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>travalo</string>
+			</array>
+		</dict>
+	</array>
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>comgooglemaps</string>
+	</array>
+</dict>
+</plist>

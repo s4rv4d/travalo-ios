@@ -1,0 +1,364 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A100000000000000000000B1 /* TripCore in Frameworks */ = {isa = PBXBuildFile; productRef = A100000000000000000000F1 /* TripCore */; };
+		A100000000000000000000B2 /* demo-pack.v1.json in Resources */ = {isa = PBXBuildFile; fileRef = A100000000000000000000C2 /* demo-pack.v1.json */; };
+		A10000000000000000000WB1 /* TripCore in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000WF1 /* TripCore */; };
+		A10000000000000000000WB2 /* TravaloWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = A10000000000000000000WC1 /* TravaloWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		A10000000000000000000WX1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = A100000000000000000000P1 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = A10000000000000000000WT1;
+			remoteInfo = TravaloWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A10000000000000000000WE4 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				A10000000000000000000WB2 /* TravaloWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		A100000000000000000000C1 /* Travalo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Travalo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A100000000000000000000C2 /* demo-pack.v1.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = "demo-pack.v1.json"; path = "../packs/fixtures/demo-pack.v1.json"; sourceTree = SOURCE_ROOT; };
+		A100000000000000000000C3 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		A100000000000000000000C4 /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
+		A100000000000000000000C5 /* Local.xcconfig.example */ = {isa = PBXFileReference; lastKnownFileType = text; path = Local.xcconfig.example; sourceTree = "<group>"; };
+		A10000000000000000000WC1 /* TravaloWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TravaloWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000WC2 /* Widgets.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Widgets.xcconfig; sourceTree = "<group>"; };
+		A10000000000000000000WC3 /* TravaloWidgets-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "TravaloWidgets-Info.plist"; sourceTree = "<group>"; };
+		A10000000000000000000WC4 /* TravaloWidgets.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = TravaloWidgets.entitlements; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		A100000000000000000000D1 /* Travalo */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Travalo;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000WD1 /* TravaloWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = TravaloWidgets;
+			sourceTree = "<group>";
+		};
+		A10000000000000000000WD2 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A100000000000000000000E2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000000000000000000B1 /* TripCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000WE2 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A10000000000000000000WB1 /* TripCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		A100000000000000000000A1 = {
+			isa = PBXGroup;
+			children = (
+				A100000000000000000000D1 /* Travalo */,
+				A10000000000000000000WD1 /* TravaloWidgets */,
+				A10000000000000000000WD2 /* Shared */,
+				A100000000000000000000A3 /* Config */,
+				A100000000000000000000C2 /* demo-pack.v1.json */,
+				A100000000000000000000A2 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		A100000000000000000000A2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A100000000000000000000C1 /* Travalo.app */,
+				A10000000000000000000WC1 /* TravaloWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		A100000000000000000000A3 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A100000000000000000000C3 /* Base.xcconfig */,
+				A100000000000000000000C4 /* Local.xcconfig */,
+				A100000000000000000000C5 /* Local.xcconfig.example */,
+				A10000000000000000000WC2 /* Widgets.xcconfig */,
+				A10000000000000000000WC3 /* TravaloWidgets-Info.plist */,
+				A10000000000000000000WC4 /* TravaloWidgets.entitlements */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A100000000000000000000T1 /* Travalo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A100000000000000000000L2 /* Build configuration list for PBXNativeTarget "Travalo" */;
+			buildPhases = (
+				A100000000000000000000E1 /* Sources */,
+				A100000000000000000000E2 /* Frameworks */,
+				A100000000000000000000E3 /* Resources */,
+				A10000000000000000000WE4 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A10000000000000000000WX2 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				A100000000000000000000D1 /* Travalo */,
+				A10000000000000000000WD2 /* Shared */,
+			);
+			name = Travalo;
+			packageProductDependencies = (
+				A100000000000000000000F1 /* TripCore */,
+			);
+			productName = Travalo;
+			productReference = A100000000000000000000C1 /* Travalo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A10000000000000000000WT1 /* TravaloWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A10000000000000000000WL1 /* Build configuration list for PBXNativeTarget "TravaloWidgets" */;
+			buildPhases = (
+				A10000000000000000000WE1 /* Sources */,
+				A10000000000000000000WE2 /* Frameworks */,
+				A10000000000000000000WE3 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				A10000000000000000000WD1 /* TravaloWidgets */,
+				A10000000000000000000WD2 /* Shared */,
+			);
+			name = TravaloWidgets;
+			packageProductDependencies = (
+				A10000000000000000000WF1 /* TripCore */,
+			);
+			productName = TravaloWidgets;
+			productReference = A10000000000000000000WC1 /* TravaloWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A100000000000000000000P1 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2610;
+				LastUpgradeCheck = 2610;
+				TargetAttributes = {
+					A100000000000000000000T1 = {
+						CreatedOnToolsVersion = 26.1;
+					};
+					A10000000000000000000WT1 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+				};
+			};
+			buildConfigurationList = A100000000000000000000L1 /* Build configuration list for PBXProject "Travalo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = A100000000000000000000A1;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A100000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/TripCore" */,
+			);
+			productRefGroup = A100000000000000000000A2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				A100000000000000000000T1 /* Travalo */,
+				A10000000000000000000WT1 /* TravaloWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A100000000000000000000E3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A100000000000000000000B2 /* demo-pack.v1.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000WE3 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A100000000000000000000E1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A10000000000000000000WE1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A10000000000000000000WX2 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = A10000000000000000000WT1 /* TravaloWidgets */;
+			targetProxy = A10000000000000000000WX1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A100000000000000000000G1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A100000000000000000000C3 /* Base.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		A100000000000000000000G2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A100000000000000000000C3 /* Base.xcconfig */;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		A100000000000000000000G3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		A100000000000000000000G4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		A10000000000000000000WG1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000WC2 /* Widgets.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		A10000000000000000000WG2 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A10000000000000000000WC2 /* Widgets.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A100000000000000000000L1 /* Build configuration list for PBXProject "Travalo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000000G1 /* Debug */,
+				A100000000000000000000G2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A100000000000000000000L2 /* Build configuration list for PBXNativeTarget "Travalo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A100000000000000000000G3 /* Debug */,
+				A100000000000000000000G4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A10000000000000000000WL1 /* Build configuration list for PBXNativeTarget "TravaloWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A10000000000000000000WG1 /* Debug */,
+				A10000000000000000000WG2 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		A100000000000000000000R1 /* XCLocalSwiftPackageReference "../Packages/TripCore" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Packages/TripCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A100000000000000000000F1 /* TripCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TripCore;
+		};
+		A10000000000000000000WF1 /* TripCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TripCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = A100000000000000000000P1 /* Project object */;
+}
