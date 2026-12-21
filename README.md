@@ -2,7 +2,7 @@
 
 An iPhone trip companion I built for my trip to Japan. Drop in your booking PDFs and it builds the days, then tells you what is next, when to leave and which train to take. It works offline.
 
-I used it every day of the trip, and fixed things between trains. It is not on the App Store: build it yourself, change it, take what is useful.
+I used it every day of the trip, and fixed things between trains. The trip is over, so this is here for you to build on: run it, change it, take what is useful. It is not on the App Store.
 
 <table>
 <tr>
@@ -50,7 +50,7 @@ Reading booking documents and syncing need the server below. Without it, you can
 
 ## Run the server (optional)
 
-Needs Node 22 or newer.
+There is no hosted server, and the repo has only placeholder addresses and keys. If you want document reading and sync, run your own. It needs Node 22 or newer.
 
 ```bash
 cd server
